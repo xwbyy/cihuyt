@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F3EC" />
-  <title>Untuk April — dari Zayn</title>
+  <title>Untuk April - dari Zayn</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,6 +33,9 @@
       --radius-lg: 18px;
       --radius-md: 12px;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --wa-green: #2B7A50;
+      --wa-green-hover: #226340;
       --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
@@ -57,9 +60,8 @@
       color: var(--ink);
       background-color: var(--bg);
       background-image:
-        radial-gradient(640px 420px at 94% 4%, rgba(217, 152, 138, 0.20), transparent 62%),
+        radial-gradient(640px 420px at 94% 4%, rgba(217, 152, 138, 0.22), transparent 62%),
         radial-gradient(560px 440px at 6% 96%, rgba(145, 170, 198, 0.18), transparent 64%);
-      background-attachment: fixed;
       line-height: 1.65;
       overflow-x: clip;
       -webkit-font-smoothing: antialiased;
@@ -77,6 +79,36 @@
       z-index: 0;
       opacity: 0.032;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Subtle drifting ambient motes */
+    .ambient-motes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .mote {
+      position: absolute;
+      bottom: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(180, 86, 98, 0.32), rgba(180, 86, 98, 0));
+      animation: driftUp var(--dur, 18s) linear var(--delay, 0s) infinite;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    .mote.dusk {
+      background: radial-gradient(circle, rgba(79, 100, 123, 0.28), rgba(79, 100, 123, 0));
+    }
+
+    @keyframes driftUp {
+      0% { transform: translate3d(0, 0, 0) scale(0.75); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.45; }
+      100% { transform: translate3d(var(--drift, 24px), -110vh, 0) scale(1.15); opacity: 0; }
     }
 
     /* Celebration canvas overlay */
@@ -133,6 +165,12 @@
       flex-direction: column;
       gap: 1px;
       min-width: 0;
+      transition: opacity 0.24s ease, transform 0.28s var(--ease-out);
+    }
+
+    .chapter-indicator.is-updating {
+      opacity: 0;
+      transform: translateY(-4px);
     }
 
     .chapter-code {
@@ -271,7 +309,7 @@
       justify-content: center;
     }
 
-    /* Screen card */
+    /* Screen card with directional exit + enter + staggered reveal */
     .screen {
       display: none;
       background: var(--surface);
@@ -281,22 +319,129 @@
       padding: 26px 22px 24px;
       position: relative;
       overflow: hidden;
+      will-change: transform, opacity, filter;
     }
 
     .screen.active {
       display: block;
-      animation: cardEnter 0.52s var(--ease-out) both;
     }
 
-    @keyframes cardEnter {
+    .screen.enter-forward {
+      animation: pageEnterForward 0.56s var(--ease-out) both;
+    }
+
+    .screen.enter-back {
+      animation: pageEnterBack 0.56s var(--ease-out) both;
+    }
+
+    .screen.leave-forward {
+      display: block;
+      animation: pageLeaveForward 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    .screen.leave-back {
+      display: block;
+      animation: pageLeaveBack 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pageEnterForward {
       from {
         opacity: 0;
-        transform: translateY(16px) scale(0.99);
+        transform: translate3d(28px, 8px, 0) scale(0.978);
+        filter: blur(4px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
       }
+    }
+
+    @keyframes pageEnterBack {
+      from {
+        opacity: 0;
+        transform: translate3d(-28px, 8px, 0) scale(0.978);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes pageLeaveForward {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+      }
+      to {
+        opacity: 0;
+        transform: translate3d(-24px, -6px, 0) scale(0.975);
+        filter: blur(4px);
+      }
+    }
+
+    @keyframes pageLeaveBack {
+      from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        filter: blur(0);
+      }
+      to {
+        opacity: 0;
+        transform: translate3d(24px, -6px, 0) scale(0.975);
+        filter: blur(4px);
+      }
+    }
+
+    /* Cascading internal stagger on screen enter */
+    .screen.active > * {
+      animation: childGlide 0.54s var(--ease-out) both;
+    }
+    .screen.active > *:nth-child(1) { animation-delay: 0.04s; }
+    .screen.active > *:nth-child(2) { animation-delay: 0.09s; }
+    .screen.active > *:nth-child(3) { animation-delay: 0.14s; }
+    .screen.active > *:nth-child(4) { animation-delay: 0.19s; }
+    .screen.active > *:nth-child(5) { animation-delay: 0.24s; }
+    .screen.active > *:nth-child(6) { animation-delay: 0.29s; }
+    .screen.active > *:nth-child(7) { animation-delay: 0.34s; }
+    .screen.active > *:nth-child(8) { animation-delay: 0.39s; }
+    .screen.active > *:nth-child(9) { animation-delay: 0.43s; }
+
+    .screen.leave-forward > *,
+    .screen.leave-back > * {
+      animation: none;
+    }
+
+    @keyframes childGlide {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    /* Subtle living float on stickers */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Cinematic settle zoom on photo frame entrance */
+    .screen.active .photo-frame img {
+      animation: photoSettle 0.9s var(--ease-out) both;
+    }
+
+    @keyframes photoSettle {
+      from { transform: scale(1.06); }
+      to { transform: scale(1); }
     }
 
     /* Cover Screen (Screen 0) */
@@ -308,6 +453,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding-bottom: 16px;
       border-bottom: 1px dashed var(--line-strong);
       margin-bottom: 24px;
@@ -315,10 +461,11 @@
 
     .stamp-tag {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.09em;
+      font-size: 10px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-muted);
+      white-space: nowrap;
     }
 
     .postmark {
@@ -326,10 +473,12 @@
       font-size: 10px;
       letter-spacing: 0.06em;
       color: var(--rose);
-      padding: 4px 9px;
+      padding: 4px 10px;
       border: 1px solid rgba(180, 86, 98, 0.34);
       border-radius: 999px;
       background: var(--rose-tint);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .cover-center {
@@ -355,6 +504,7 @@
       height: 84px;
       object-fit: contain;
       display: block;
+      animation: gentleFloat 3.6s ease-in-out infinite;
     }
 
     .cover-title {
@@ -432,16 +582,19 @@
     .eyebrow-left {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--rose);
       font-weight: 500;
+      white-space: nowrap;
     }
 
     .eyebrow-right {
       font-family: var(--font-mono);
       font-size: 10.5px;
       color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     h2.chapter-title {
@@ -504,37 +657,40 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 10px 4px 0;
     }
 
     .photo-caption {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--ink-muted);
       letter-spacing: 0.02em;
+      white-space: nowrap;
     }
 
     .photo-sticker-badge {
       position: absolute;
-      right: 14px;
-      bottom: 42px;
-      width: 58px;
-      height: 58px;
-      border-radius: 16px;
+      right: 10px;
+      bottom: 10px;
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
       background: rgba(255, 253, 249, 0.94);
       border: 1px solid var(--line);
-      box-shadow: 0 8px 20px -8px rgba(35, 28, 24, 0.25);
+      box-shadow: 0 8px 20px -8px rgba(35, 28, 24, 0.28);
       display: grid;
       place-items: center;
-      padding: 6px;
+      padding: 5px;
       pointer-events: none;
+      z-index: 2;
     }
 
     .photo-sticker-badge img {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       object-fit: contain;
+      animation: gentleFloat 3.8s ease-in-out infinite;
     }
 
     /* Copy styling */
@@ -584,14 +740,22 @@
 
     .worry-title {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
+      font-size: 10px;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       color: var(--ink-muted);
       margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    #worry-count {
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--dusk);
+      font-weight: 500;
     }
 
     .worry-chips {
@@ -626,6 +790,13 @@
       color: var(--sage);
       text-decoration: line-through;
       opacity: 0.88;
+      animation: chipPop 0.36s var(--ease-spring);
+    }
+
+    @keyframes chipPop {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
     }
 
     .worry-feedback {
@@ -670,7 +841,18 @@
       display: grid;
       place-items: center;
       padding: 10px;
-      transition: transform 0.3s var(--ease-out);
+      transition: transform 0.3s var(--ease-spring);
+    }
+
+    .prank-header-sticker.wiggle {
+      animation: stickerWiggle 0.42s var(--ease-spring);
+    }
+
+    @keyframes stickerWiggle {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.08) rotate(-6deg); }
+      65% { transform: scale(1.04) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
 
     .prank-header-sticker img {
@@ -742,7 +924,7 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: left 0.24s var(--ease-out), top 0.24s var(--ease-out), transform 0.24s var(--ease-out), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      transition: left 0.32s var(--ease-spring), top 0.32s var(--ease-spring), transform 0.28s var(--ease-spring), background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
       z-index: 4;
       white-space: nowrap;
     }
@@ -911,6 +1093,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-family: var(--font-mono);
       font-size: 10px;
       color: var(--ink-muted);
@@ -949,63 +1132,155 @@
       flex-shrink: 0;
     }
 
-    /* Quick Reply Copy Section */
-    .reply-box {
-      padding: 14px;
+    /* WhatsApp Composer Box (Screen 5) */
+    .wa-composer {
+      padding: 16px;
       border-radius: var(--radius-lg);
       background: var(--surface-warm);
       border: 1px solid var(--line);
       margin-bottom: 18px;
     }
 
-    .reply-title {
+    .wa-composer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .wa-title {
       font-family: var(--font-mono);
       font-size: 10.5px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-muted);
-      margin-bottom: 9px;
     }
 
-    .reply-options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .wa-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--wa-green);
+      background: rgba(43, 122, 80, 0.10);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
-    .reply-btn {
+    .wa-sub {
+      font-size: 13.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .wa-textarea {
       width: 100%;
-      text-align: left;
-      padding: 10px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
+      min-height: 92px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
       background: var(--surface);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 13.5px;
-      line-height: 1.45;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+      font-size: 14.25px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
     }
 
-    .reply-btn:hover {
+    .wa-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .wa-textarea:focus {
+      border-color: var(--wa-green);
+      box-shadow: 0 0 0 3px rgba(43, 122, 80, 0.12);
+    }
+
+    .wa-textarea.shake {
+      animation: inputShake 0.38s ease;
       border-color: var(--rose);
-      background: #FFF9FA;
     }
 
-    .reply-btn:active {
-      transform: scale(0.99);
+    .wa-textarea.flash {
+      background-color: #F4FBF6;
     }
 
-    .reply-btn small {
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      70% { transform: translateX(-4px); }
+    }
+
+    .wa-starters-label {
+      margin: 11px 0 7px;
       font-family: var(--font-mono);
       font-size: 10px;
-      color: var(--rose);
-      flex-shrink: 0;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .wa-starters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .wa-chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 12.25px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-out);
+      text-align: left;
+    }
+
+    .wa-chip:hover {
+      border-color: var(--wa-green);
+      color: var(--ink);
+      transform: translateY(-1px);
+    }
+
+    .wa-chip:active {
+      transform: scale(0.96);
+    }
+
+    .btn-wa {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--wa-green);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 24px -12px rgba(43, 122, 80, 0.58);
+      transition: background-color 0.2s ease, transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+    }
+
+    .btn-wa:hover {
+      background: var(--wa-green-hover);
+      transform: translateY(-1.5px);
+      box-shadow: 0 16px 28px -12px rgba(43, 122, 80, 0.62);
+    }
+
+    .btn-wa:active {
+      transform: scale(0.97);
     }
 
     /* Navigation Actions */
@@ -1117,6 +1392,12 @@
       border-radius: 16px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       border: 3px solid rgba(255, 253, 249, 0.92);
+      animation: lightboxZoom 0.32s var(--ease-out) both;
+    }
+
+    @keyframes lightboxZoom {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .lightbox-caption {
@@ -1130,6 +1411,7 @@
       position: absolute;
       top: -12px;
       right: -6px;
+      z-index: 5;
       width: 36px;
       height: 36px;
       border-radius: 50%;
@@ -1190,6 +1472,7 @@
   </style>
 </head>
 <body>
+  <div class="ambient-motes" id="ambient-motes" aria-hidden="true"></div>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- Backsound Audio (Feeldreams assets, triggered strictly on first user click) -->
@@ -1235,7 +1518,7 @@
     <!-- SCREEN 0: COVER / ENVELOPE -->
     <section class="screen cover-screen active" id="screen-0" data-code="SURAT KECIL" data-label="Untuk April">
       <div class="cover-header">
-        <span class="stamp-tag">EDISI KHUSUS · BACA PELAN-PELAN</span>
+        <span class="stamp-tag">EDISI KHUSUS · BACA SANTAI</span>
         <span class="postmark">24 → 18</span>
       </div>
 
@@ -1273,7 +1556,7 @@
             <circle cx="6" cy="18" r="3"></circle>
             <circle cx="18" cy="16" r="3"></circle>
           </svg>
-          Backsound otomatis nyala pelan pas kamu buka
+          Backsound otomatis nyala pas dibuka
         </p>
       </div>
     </section>
@@ -1296,13 +1579,13 @@
             loading="eager"
             decoding="async"
           />
-        </div>
-        <div class="photo-sticker-badge">
-          <img src="https://feeldreams.github.io/peachsad1.gif" alt="Stiker kucing minta maaf" />
+          <div class="photo-sticker-badge">
+            <img src="https://feeldreams.github.io/peachsad1.gif" alt="Stiker kucing minta maaf" />
+          </div>
         </div>
         <div class="photo-caption-bar">
-          <span class="photo-caption">01 · catatan jujur dari Zayn</span>
-          <span class="photo-caption">tap foto buat perbesar</span>
+          <span class="photo-caption">01 · catatan jujur</span>
+          <span class="photo-caption">tap buat zoom</span>
         </div>
       </div>
 
@@ -1319,7 +1602,7 @@
           Aku 24, kamu 18. Kadang beda fase bikin cara mikir atau cara ngomongku kerasa kecepetan, terlalu kaku, atau malah salah nangkap maksud kamu.
         </p>
         <p>
-          Kalau selama ini ada ucapanku yang nyakitin, bikin risih, atau bikin kamu kepikiran — <strong>aku beneran minta maaf.</strong> Bukan karena aku nggak peduli, aku cuma masih belajar paham ritme kamu.
+          Kalau selama ini ada ucapanku yang nyakitin, bikin risih, atau bikin kamu kepikiran - <strong>aku beneran minta maaf.</strong> Bukan karena aku nggak peduli, aku cuma masih belajar paham ritme kamu.
         </p>
       </div>
 
@@ -1335,14 +1618,14 @@
     <!-- SCREEN 2: SEMANGAT & JANGAN BANYAK PIKIRAN -->
     <section class="screen" id="screen-2" data-code="BAGIAN 02 / 05" data-label="Tenangin kepala">
       <div class="eyebrow">
-        <span class="eyebrow-left">02 · Semangat &amp; Istirahat</span>
-        <span class="eyebrow-right">Buat hari-harimu</span>
+        <span class="eyebrow-left">02 · Semangat &amp; Tenang</span>
+        <span class="eyebrow-right">Buat harimu</span>
       </div>
 
       <h2 class="chapter-title">Jangan semuanya <em>dipikirin sendirian.</em></h2>
 
       <div class="photo-card">
-        <div class="photo-frame" data-lightbox="https://vydrive.zone.id/f/qKu35Yyd.jpeg" data-caption="Senja di pinggir laut — setenang ini harapanku buat kepalamu.">
+        <div class="photo-frame" data-lightbox="https://vydrive.zone.id/f/qKu35Yyd.jpeg" data-caption="Senja di pinggir laut - setenang ini harapanku buat kepalamu.">
           <img
             src="https://vydrive.zone.id/f/qKu35Yyd.jpeg"
             alt="April menikmati senja di tepi laut"
@@ -1350,12 +1633,12 @@
             loading="lazy"
             decoding="async"
           />
-        </div>
-        <div class="photo-sticker-badge">
-          <img src="https://feeldreams.github.io/peach12.gif" alt="Stiker kucing menenangkan" />
+          <div class="photo-sticker-badge">
+            <img src="https://feeldreams.github.io/peach12.gif" alt="Stiker kucing menenangkan" />
+          </div>
         </div>
         <div class="photo-caption-bar">
-          <span class="photo-caption">02 · tarik napas bentar</span>
+          <span class="photo-caption">02 · tarik napas dulu</span>
           <span class="photo-caption">senja &amp; tenang</span>
         </div>
       </div>
@@ -1403,8 +1686,8 @@
     <!-- SCREEN 3: KURANGI EGO & BELAJAR BARENG -->
     <section class="screen" id="screen-3" data-code="BAGIAN 03 / 05" data-label="Titipan kecil">
       <div class="eyebrow">
-        <span class="eyebrow-left">03 · Jujur Tanpa Ceramah</span>
-        <span class="eyebrow-right">Sama-sama belajar</span>
+        <span class="eyebrow-left">03 · Tanpa Ceramah</span>
+        <span class="eyebrow-right">Belajar bareng</span>
       </div>
 
       <h2 class="chapter-title">Egonya dikurangin <em>dikit ya, Pril.</em></h2>
@@ -1418,13 +1701,13 @@
             loading="lazy"
             decoding="async"
           />
-        </div>
-        <div class="photo-sticker-badge">
-          <img src="https://feeldreams.github.io/peachdatengpeluk.gif" alt="Stiker kucing memberi pelukan" />
+          <div class="photo-sticker-badge">
+            <img src="https://feeldreams.github.io/peachdatengpeluk.gif" alt="Stiker kucing memberi pelukan" />
+          </div>
         </div>
         <div class="photo-caption-bar">
-          <span class="photo-caption">03 · lebih cocok senyum gini</span>
-          <span class="photo-caption">tap buat perbesar</span>
+          <span class="photo-caption">03 · lebih cocok senyum</span>
+          <span class="photo-caption">tap buat zoom</span>
         </div>
       </div>
 
@@ -1436,7 +1719,7 @@
           Aku juga masih banyak PR buat lebih sabar dan nggak gampang kebawa suasana. Kita kan baru sama-sama kenal, wajar banget kalau sesekali nggak langsung klik.
         </p>
         <p>
-          Cuma titip satu hal: kalau nanti lagi kesel, salah paham, atau gengsi — <strong>bilang aja pelan-pelan.</strong> Nggak usah langsung dingin atau diem lama-lama.
+          Cuma titip satu hal: kalau nanti lagi kesel, salah paham, atau gengsi - <strong>bilang aja pelan-pelan.</strong> Nggak usah langsung dingin atau diem lama-lama.
         </p>
         <div class="pull-note">
           Ego nggak pernah menangin apa-apa, Pril. Yang ada malah bikin dua orang yang sebenernya peduli jadi sama-sama capek.
@@ -1497,7 +1780,7 @@
 
       <div class="letter-copy">
         <p class="lead-line">
-          Kita memang baru mulai kenal — belum tahu ke depannya bakal seseru atau seribet apa.
+          Kita memang baru mulai kenal - belum tahu ke depannya bakal seseru atau seribet apa.
         </p>
         <p>
           Tapi buat sekarang, aku beneran seneng bisa kenal kamu. Jaga diri baik-baik, jangan lupa makan, jangan tidur terlalu malam, dan jangan keras-keras sama diri sendiri ya.
@@ -1511,7 +1794,7 @@
       <div class="keepsake-wrap">
         <div class="keepsake-grid">
           <!-- Photo 4: Native 720x1272 3-panel vertical photostrip preserved intact! -->
-          <div class="photostrip-card" data-lightbox="https://vydrive.zone.id/f/xJH96hu3.jpeg" data-caption="Strip 3 frame favorit — disimpan rapi di sini.">
+          <div class="photostrip-card" data-lightbox="https://vydrive.zone.id/f/xJH96hu3.jpeg" data-caption="Strip 3 frame favorit - disimpan rapi di sini.">
             <div class="photostrip-frame">
               <img
                 src="https://vydrive.zone.id/f/xJH96hu3.jpeg"
@@ -1545,41 +1828,54 @@
         </div>
 
         <!-- Photo 2: Wide sunset waterfront keepsake -->
-        <div class="wide-polaroid" data-lightbox="https://vydrive.zone.id/f/qKu35Yyd.jpeg" data-caption="Senja tenang di pinggir laut — semoga harimu selalu seadem ini.">
+        <div class="wide-polaroid" data-lightbox="https://vydrive.zone.id/f/qKu35Yyd.jpeg" data-caption="Senja tenang di pinggir laut - semoga harimu selalu seadem ini.">
           <div class="wide-polaroid-img">
             <img src="https://vydrive.zone.id/f/qKu35Yyd.jpeg" alt="April di tepi laut saat senja" loading="lazy" />
           </div>
           <div class="wide-polaroid-foot">
             <span>03 · senja tenang</span>
-            <span>tap foto mana aja buat perbesar</span>
+            <span>tap foto buat zoom</span>
           </div>
         </div>
       </div>
 
       <div class="signature-block">
         <div>
-          <div class="sig-name">— Zayn</div>
+          <div class="sig-name">- Zayn</div>
           <p class="sig-sub">24 · masih belajar jadi tempat cerita yang nyaman buat kamu.</p>
         </div>
         <img src="https://feeldreams.github.io/peachheart.gif" alt="Stiker kucing memegang hati" class="sig-sticker" />
       </div>
 
-      <div class="reply-box">
-        <div class="reply-title">Mau bales cepat? Tap buat salin ke chat Zayn</div>
-        <div class="reply-options">
-          <button type="button" class="reply-btn" data-copy="Udah kubaca semua, makasih ya Zayn. Aku juga masih belajar kok.">
-            <span>“Udah kubaca semua, makasih ya Zayn. Aku juga masih belajar kok.”</span>
-            <small>SALIN</small>
-          </button>
-          <button type="button" class="reply-btn" data-copy="Tombolnya ngeselin banget parah, tapi oke aku maafin hehe.">
-            <span>“Tombolnya ngeselin banget parah, tapi oke aku maafin hehe.”</span>
-            <small>SALIN</small>
-          </button>
-          <button type="button" class="reply-btn" data-copy="Iya iya egonya dikurangin dikit, asal Zayn juga sabar ya.">
-            <span>“Iya iya egonya dikurangin dikit, asal Zayn juga sabar ya.”</span>
-            <small>SALIN</small>
-          </button>
+      <div class="wa-composer">
+        <div class="wa-composer-head">
+          <span class="wa-title">Kirim pesan buat Zayn</span>
+          <span class="wa-badge">WhatsApp</span>
         </div>
+        <p class="wa-sub">
+          Habis baca ini, tinggal tulis aja apa yang pengin kamu bilang ke aku. Pas klik kirim, langsung masuk ke WA Zayn.
+        </p>
+        <textarea
+          id="wa-message"
+          class="wa-textarea"
+          rows="3"
+          placeholder="Tulis pesanmu di sini, Pril... mau bales singkat, curhat, atau ngomel soal tombol tadi juga boleh haha"
+          aria-label="Tulis pesan untuk Zayn"
+        ></textarea>
+
+        <div class="wa-starters-label">Atau tap ide cepat biar langsung keisi:</div>
+        <div class="wa-starters">
+          <button type="button" class="wa-chip" data-fill="Udah kubaca semua, makasih ya Zayn. Aku juga masih belajar kok.">Makasih ya Zayn</button>
+          <button type="button" class="wa-chip" data-fill="Tombolnya ngeselin banget parah, tapi oke aku maafin hehe.">Tombolnya ngeselin haha</button>
+          <button type="button" class="wa-chip" data-fill="Iya iya egonya dikurangin dikit, asal Zayn juga sabar ya.">Oke kurangin ego</button>
+        </div>
+
+        <button type="button" class="btn-wa" id="btn-send-wa">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.48 0 .12 5.36.12 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.58 0 11.93-5.36 11.93-11.94 0-3.19-1.24-6.18-3.48-8.42zM12.07 21.82h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.24-.37a9.84 9.84 0 0 1-1.52-5.27c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.87-9.91 9.87zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          <span>Kirim ke WhatsApp Zayn</span>
+        </button>
       </div>
 
       <div class="nav-actions">
@@ -1606,11 +1902,32 @@
       const screens = Array.from(document.querySelectorAll('.screen'));
       const topCode = document.getElementById('top-code');
       const topLabel = document.getElementById('top-label');
+      const chapterIndicator = document.querySelector('.chapter-indicator');
       const progressFill = document.getElementById('progress-fill');
       const toastEl = document.getElementById('toast');
 
       let currentIndex = 0;
+      let isTransitioning = false;
       let toastTimer = null;
+
+      /* Subtle floating warm motes in background */
+      (function initMotes() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const host = document.getElementById('ambient-motes');
+        if (!host) return;
+        for (let i = 0; i < 10; i++) {
+          const mote = document.createElement('span');
+          mote.className = 'mote' + (i % 3 === 0 ? ' dusk' : '');
+          const size = 10 + (i % 4) * 5;
+          mote.style.width = size + 'px';
+          mote.style.height = size + 'px';
+          mote.style.left = (6 + i * 9.5) + '%';
+          mote.style.setProperty('--dur', (15 + (i % 5) * 3) + 's');
+          mote.style.setProperty('--delay', (-i * 2.1) + 's');
+          mote.style.setProperty('--drift', ((i % 2 === 0 ? 1 : -1) * (18 + (i % 3) * 14)) + 'px');
+          host.appendChild(mote);
+        }
+      })();
 
       function showToast(text) {
         toastEl.textContent = text;
@@ -1697,27 +2014,55 @@
       });
 
       /* ----------------------------------
-       * SCREEN NAVIGATION
+       * SCREEN NAVIGATION (Smooth 2-phase directional transition)
        * ---------------------------------- */
       function goToScreen(idx) {
         const target = screens[idx];
-        if (!target) return;
+        if (!target || idx === currentIndex || isTransitioning) return;
 
-        screens.forEach((s) => s.classList.remove('active'));
-        target.classList.add('active');
-        currentIndex = idx;
+        isTransitioning = true;
+        const current = screens[currentIndex];
+        const goingForward = idx > currentIndex;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        topCode.textContent = target.dataset.code || 'CATATAN PRIBADI';
-        topLabel.textContent = target.dataset.label || 'Untuk April';
+        // Smooth topbar title transition
+        chapterIndicator.classList.add('is-updating');
 
         const pct = idx === 0 ? 8 : Math.round((idx / (screens.length - 1)) * 100);
         progressFill.style.width = pct + '%';
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        function revealNext() {
+          screens.forEach((s) => {
+            s.classList.remove('active', 'enter-forward', 'enter-back', 'leave-forward', 'leave-back');
+          });
 
-        if (idx === 4) {
-          resetPrankStage();
+          target.classList.add('active', goingForward ? 'enter-forward' : 'enter-back');
+          currentIndex = idx;
+
+          topCode.textContent = target.dataset.code || 'CATATAN PRIBADI';
+          topLabel.textContent = target.dataset.label || 'Untuk April';
+          requestAnimationFrame(() => chapterIndicator.classList.remove('is-updating'));
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          if (idx === 4) {
+            resetPrankStage();
+          }
+
+          setTimeout(() => {
+            isTransitioning = false;
+          }, reduceMotion ? 20 : 280);
         }
+
+        if (reduceMotion) {
+          revealNext();
+          return;
+        }
+
+        current.classList.remove('enter-forward', 'enter-back');
+        current.classList.add(goingForward ? 'leave-forward' : 'leave-back');
+
+        setTimeout(revealNext, 250);
       }
 
       document.getElementById('btn-open').addEventListener('click', () => {
@@ -1765,6 +2110,7 @@
       const prankStatus = document.getElementById('prank-status');
       const prankCounter = document.getElementById('prank-counter');
       const prankSticker = document.getElementById('prank-sticker');
+      const prankStickerWrap = document.getElementById('prank-sticker-wrap');
 
       const cheekySteps = [
         { btn: 'Eh, kok geser?', note: 'Tuh kan, tombolnya aja nggak setuju sama kamu.' },
@@ -1777,11 +2123,13 @@
 
       let dodgeCount = 0;
       let surrendered = false;
+      let surrenderedAt = 0;
       let lastDodgeAt = 0;
 
       function resetPrankStage() {
         dodgeCount = 0;
         surrendered = false;
+        surrenderedAt = 0;
         btnNo.textContent = 'Gak mau';
         btnNo.classList.remove('surrendered');
         btnNo.style.left = '';
@@ -1810,12 +2158,17 @@
         prankStatus.textContent = step.note;
         prankCounter.textContent = dodgeCount + '× gagal';
 
+        prankStickerWrap.classList.remove('wiggle');
+        void prankStickerWrap.offsetWidth;
+        prankStickerWrap.classList.add('wiggle');
+
         // Gently grow the "Yes" button to reward persistence
         const yesScale = Math.min(1.14, 1 + dodgeCount * 0.025);
         btnYes.style.transform = `translateY(-50%) scale(${yesScale})`;
 
         if (dodgeCount >= cheekySteps.length) {
           surrendered = true;
+          surrenderedAt = Date.now();
           btnNo.classList.add('surrendered');
           prankSticker.src = 'https://feeldreams.github.io/peach22.gif';
           prankCounter.textContent = 'nyerah haha';
@@ -1883,7 +2236,7 @@
       btnNo.addEventListener('click', (e) => {
         if (!surrendered) {
           dodgeNoButton(e);
-        } else {
+        } else if (Date.now() - surrenderedAt > 360) {
           completeDeal();
         }
       });
@@ -1933,26 +2286,47 @@
       });
 
       /* ----------------------------------
-       * QUICK REPLY COPY
+       * WHATSAPP COMPOSER TO ZAYN (+62 838-9675-7956)
        * ---------------------------------- */
-      document.querySelectorAll('[data-copy]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const text = btn.getAttribute('data-copy');
-          try {
-            await navigator.clipboard.writeText(text);
-            showToast('Teks disalin — tinggal paste ke chat Zayn!');
-          } catch (_) {
-            const area = document.createElement('textarea');
-            area.value = text;
-            area.style.position = 'fixed';
-            area.style.opacity = '0';
-            document.body.appendChild(area);
-            area.select();
-            document.execCommand('copy');
-            area.remove();
-            showToast('Teks disalin — tinggal paste ke chat Zayn!');
-          }
+      const WA_NUMBER = '6283896757956';
+      const waTextarea = document.getElementById('wa-message');
+      const btnSendWa = document.getElementById('btn-send-wa');
+
+      waTextarea.addEventListener('input', () => {
+        waTextarea.classList.remove('shake');
+      });
+
+      document.querySelectorAll('[data-fill]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          waTextarea.classList.remove('shake');
+          waTextarea.value = chip.getAttribute('data-fill');
+          waTextarea.classList.remove('flash');
+          void waTextarea.offsetWidth;
+          waTextarea.classList.add('flash');
+          waTextarea.focus();
+          setTimeout(() => waTextarea.classList.remove('flash'), 450);
+          showToast('Pesan siap - boleh diedit dulu atau langsung kirim!');
         });
+      });
+
+      btnSendWa.addEventListener('click', () => {
+        const message = waTextarea.value.trim();
+        if (!message) {
+          waTextarea.classList.remove('shake');
+          void waTextarea.offsetWidth;
+          waTextarea.classList.add('shake');
+          setTimeout(() => waTextarea.classList.remove('shake'), 550);
+          waTextarea.focus();
+          showToast('Tulis dulu pesannya buat Zayn ya, atau tap ide cepat di atas :)');
+          return;
+        }
+
+        const waUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
+        showToast('Mengarahkan ke WhatsApp Zayn...');
+        const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
+        if (!popup) {
+          window.location.href = waUrl;
+        }
       });
 
       /* ----------------------------------
